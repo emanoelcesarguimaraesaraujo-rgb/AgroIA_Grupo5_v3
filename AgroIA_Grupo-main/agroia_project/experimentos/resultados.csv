@@ -1,0 +1,5 @@
+experimento,modelo,split,acuracia,precision_macro,recall_macro,f1_macro,tempo_segundos,parametros,observacoes
+clima,perceptron,teste,0.8967,0.926,0.7252,0.7788,0.383,4,dados sinteticos
+clima,mlp_sigmoid,teste,0.9433,0.9386,0.8666,0.8972,1.384,61,dados sinteticos
+clima,mlp_tanh,teste,0.99,0.9867,0.9798,0.9832,1.208,61,dados sinteticos
+clima,mlp_relu,teste,0.99,0.9741,0.9939,0.9836,0.847,61,dados sinteticos

@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+*.py[cod]
+.ipynb_checkpoints/
+dados/PlantVillage/
+dados/folhas_split/
+modelos_salvos/*
+!modelos_salvos/.gitkeep
+experimentos/graficos/*
+
+# Uploads locais: não publicar mídias enviadas por usuários
+uploads/*
+!uploads/.gitkeep
+.venv/
+__pycache__/
+*.pyc

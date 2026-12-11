@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#174b32">
+  <meta name="description" content="AgroIA: apoio ao agricultor com vídeos tutoriais, fotografia de folhas e assistente acessível por voz e figuras.">
+  <title>AgroIA — Ajuda para cuidar da plantação</title>
+  <style>
+    :root {
+      --forest: #123b29;
+      --green: #176b45;
+      --green-2: #277d4f;
+      --pale: #e9f4eb;
+      --paper: #f6faf6;
+      --ink: #1d2b22;
+      --muted: #4f6255;
+      --line: #cadccd;
+      --gold: #f2c65d;
+      --warning: #fff3d6;
+      --warning-ink: #684b12;
+      --white: #fff;
+      --shadow: 0 8px 28px rgba(18, 59, 41, .09);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 18px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 19px;
+      line-height: 1.55;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, 94%); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .topbar {
+      background: var(--forest); color: white; text-align: center;
+      padding: 9px 12px; font-size: 15px; font-weight: 800;
+    }
+    header { background: white; border-bottom: 2px solid var(--line); }
+    .header-row {
+      min-height: 82px; display: flex; align-items: center;
+      justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 10px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--forest); font-weight: 900; font-size: 29px; }
+    .brand-icon {
+      width: 54px; height: 54px; border-radius: 15px; display: grid;
+      place-items: center; background: var(--pale); font-size: 32px;
+    }
+    .header-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+    .btn {
+      min-height: 58px; padding: 13px 18px; border: 2px solid transparent;
+      border-radius: 14px; background: var(--green); color: white;
+      font-size: 18px; font-weight: 800; display: inline-flex;
+      align-items: center; justify-content: center; gap: 9px; text-align: center;
+    }
+    .btn:hover { background: var(--forest); }
+    .btn.gold { background: var(--gold); color: #263421; }
+    .btn.gold:hover { background: #ffdc7d; }
+    .btn.light { background: white; color: var(--forest); border-color: var(--green); }
+    .btn.light:hover { background: var(--pale); }
+    .btn.large { width: 100%; min-height: 76px; border-radius: 17px; font-size: 22px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    :focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+
+    .hero {
+      padding: 48px 0; color: white;
+      background: linear-gradient(120deg, var(--forest), #277b4b);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 25px; align-items: center; }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(36px, 5vw, 54px); line-height: 1.1; }
+    .hero p { margin: 0; max-width: 650px; font-size: 21px; color: #eff8f0; }
+    .hero-art {
+      min-height: 195px; background: #ffffff18; border: 2px solid #ffffff40;
+      border-radius: 25px; display: grid; place-items: center; text-align: center;
+      padding: 20px; font-size: 85px;
+    }
+    .hero-art small { display: block; font-size: 18px; color: white; font-weight: 800; }
+
+    main { padding: 32px 0 58px; }
+    .center-note { text-align: center; color: var(--muted); font-size: 17px; margin: 0 0 22px; }
+    .section {
+      margin-top: 24px; padding: 23px; background: white;
+      border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .section.alt { background: #edf5ee; }
+    .section h2 { margin: 0 0 8px; color: var(--forest); font-size: 28px; }
+    .lead { margin: 0 0 18px; color: var(--muted); font-size: 17px; }
+    .tag { color: var(--green); text-transform: uppercase; font-size: 12px; font-weight: 900; letter-spacing: 1px; }
+    .grid { display: grid; gap: 18px; }
+    .two { grid-template-columns: 1fr 1fr; }
+    .three { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 21px; background: white; border: 2px solid var(--line); border-radius: 16px; }
+    .card h3 { margin: 0 0 8px; color: var(--forest); font-size: 22px; }
+    .card p { margin: 0 0 12px; color: var(--muted); font-size: 17px; }
+    .big-icon { font-size: 51px; line-height: 1.15; margin-bottom: 10px; }
+
+    /* Videoaulas: arquivos locais, áudio em português e legendas */
+    .video-card { padding: 14px; }
+    .video-card h3 { margin: 8px 0 4px; font-size: 20px; }
+    .video-card p { margin: 0; font-size: 15px; }
+    video {
+      display: block; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 12px; background: #132c1e;
+    }
+    .video-caption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .offline-hint {
+      margin-top: 16px; padding: 13px 15px; background: var(--pale);
+      border: 1px solid #b9d2bd; border-radius: 12px; font-size: 15px;
+    }
+
+    /* Tutoriais visuais: passos curtos, ícones grandes e explicação falada */
+    .lesson-steps { display: grid; gap: 10px; margin: 14px 0; }
+    .lesson-step {
+      display: grid; grid-template-columns: 56px 1fr; align-items: center;
+      gap: 12px; padding: 12px; border: 1px solid var(--line);
+      border-radius: 13px; background: var(--paper);
+    }
+    .step-icon {
+      width: 54px; height: 54px; display: grid; place-items: center;
+      border-radius: 12px; background: var(--pale); font-size: 32px;
+    }
+    .lesson-step strong { display: block; color: var(--forest); font-size: 17px; }
+    .lesson-step span:last-child { display: block; color: var(--muted); font-size: 15px; }
+    .lesson-listen { width: 100%; min-height: 62px; margin-top: 8px; }
+    .lesson-card { display: flex; flex-direction: column; }
+    .lesson-card .lesson-listen { margin-top: auto; }
+
+    .crop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 16px; }
+    .crop-btn {
+      min-height: 86px; padding: 10px; border: 2px solid var(--line); border-radius: 14px;
+      background: white; color: var(--forest); font-size: 18px; font-weight: 900;
+    }
+    .crop-btn span { display: block; font-size: 36px; }
+    .crop-btn.selected { border: 4px solid var(--green); background: var(--pale); }
+    .upload {
+      display: block; padding: 20px; border: 3px dashed #83ad8d;
+      border-radius: 15px; background: var(--paper); text-align: center; cursor: pointer;
+    }
+    .upload:hover { background: var(--pale); }
+    .upload .camera { font-size: 56px; line-height: 1.2; }
+    .upload strong { display: block; margin-top: 7px; color: var(--forest); font-size: 21px; }
+    .upload small { display: block; margin-top: 5px; color: var(--muted); font-size: 15px; }
+    .preview { display: none; max-width: 100%; max-height: 260px; object-fit: contain; margin: 14px auto 0; border-radius: 12px; }
+
+    .result {
+      display: none; padding: 16px; margin-top: 15px; border-radius: 13px;
+      background: var(--pale); border: 2px solid #a8c9af; font-size: 17px;
+    }
+    .result strong { display: block; color: var(--forest); font-size: 21px; margin-bottom: 6px; }
+    .result p { margin: 0; }
+    .result.warning { background: var(--warning); border-color: #e0c779; color: var(--warning-ink); }
+    .result.warning strong { color: var(--warning-ink); }
+    .notice { margin-top: 14px; padding: 14px; background: var(--warning); color: var(--warning-ink); border: 1px solid #e0c779; border-radius: 12px; font-size: 15px; }
+
+    .topic-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+    .topic-btn {
+      min-height: 104px; border: 2px solid var(--line); border-radius: 14px;
+      background: white; color: var(--forest); font-weight: 900; font-size: 15px; padding: 9px 5px;
+    }
+    .topic-btn span { display: block; font-size: 35px; margin-bottom: 4px; }
+    .topic-btn:hover, .topic-btn.selected { background: var(--pale); border-color: var(--green); }
+    .voice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .voice-state { padding: 13px; margin: 10px 0; text-align: center; border-radius: 12px; background: var(--pale); color: var(--forest); font-size: 16px; font-weight: 800; }
+    .voice-state.listening { background: var(--warning); color: var(--warning-ink); }
+    .chat { min-height: 70px; max-height: 250px; overflow: auto; margin-top: 12px; }
+    .bubble { max-width: 94%; padding: 12px 14px; border-radius: 13px; margin: 8px 0; font-size: 17px; white-space: pre-wrap; }
+    .bubble.bot { background: var(--paper); border: 1px solid var(--line); }
+    .bubble.user { margin-left: auto; background: var(--green); color: white; }
+    .text-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin-top: 13px; }
+    .text-row input { min-width: 0; min-height: 55px; padding: 11px; border: 2px solid var(--line); border-radius: 11px; }
+
+    .climate-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .climate-label { color: var(--forest); font-weight: 900; font-size: 19px; }
+    .climate-label span { display: block; font-size: 31px; }
+    .climate-value { min-width: 95px; text-align: center; color: var(--forest); font-weight: 900; font-size: 22px; }
+    .stepper { display: flex; gap: 7px; }
+    .stepper button {
+      width: 54px; height: 54px; border: 2px solid var(--green); border-radius: 12px;
+      background: white; color: var(--forest); font-size: 29px; font-weight: 900;
+    }
+    .stepper button:hover { background: var(--pale); }
+    .climate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    .city-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .city-btn { min-height: 76px; border: 2px solid var(--line); border-radius: 13px; background: white; color: var(--forest); font-size: 18px; font-weight: 900; }
+    .city-btn span { display: block; font-size: 27px; }
+    .city-btn.selected { border-color: var(--green); background: var(--pale); }
+
+    details { margin-top: 24px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 15px; background: white; }
+    summary { cursor: pointer; color: var(--forest); font-size: 19px; font-weight: 900; }
+    .technical { color: var(--muted); font-size: 15px; }
+    .technical li { margin: 7px 0; }
+    footer { padding: 25px 0; text-align: center; background: var(--forest); color: #e9f3eb; font-size: 14px; }
+
+    .main-nav { display:flex; gap:9px; flex-wrap:wrap; padding:12px 0; }
+    .nav-tab.active { background:var(--forest); color:#fff; }
+    .app-page { display:none; }
+    .app-page.active { display:block; }
+    .date-fields { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; }
+    .date-fields label { display:grid; gap:5px; font-weight:800; color:var(--forest); }
+    .date-fields input { min-height:50px; border:2px solid var(--line); border-radius:10px; padding:8px; }
+    .chart-card { margin-top:18px; overflow:hidden; }
+    #climateLineChart svg { width:100%; height:auto; min-height:220px; }
+    .accessibility-mode { font-size:22px; --paper:#fff; --pale:#fff4c7; --line:#4b4b4b; --muted:#222; }
+    .accessibility-mode .btn { border:3px solid currentColor; }
+    .accessibility-mode :focus-visible { outline-width:6px; }
+    .community-post { margin:12px 0; padding:16px; border:2px solid var(--line); border-radius:14px; background:white; }
+    .community-post p { white-space:pre-wrap; }
+    .community-post img, .community-post video { max-width:100%; max-height:260px; }
+    .profile-top { display:flex; align-items:center; gap:10px; }
+    @media (max-width:560px) { .date-fields { grid-template-columns:1fr; } .main-nav .btn { flex:1 1 45%; } }
+    @media (max-width: 820px) {
+      .hero-grid, .two { grid-template-columns: 1fr; }
+      .hero-art { min-height: 130px; font-size: 65px; }
+      .three { grid-template-columns: 1fr 1fr; }
+      .topic-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      body { font-size: 18px; }
+      .header-row { align-items: flex-start; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; }
+      .crop-grid { grid-template-columns: 1fr; }
+      .crop-btn { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 68px; }
+      .crop-btn span { margin: 0; }
+      .topic-grid { grid-template-columns: repeat(2, 1fr); }
+      .topic-btn:last-child { grid-column: span 2; }
+      .voice-row { grid-template-columns: 1fr; }
+      .climate-row { grid-template-columns: 1fr auto; }
+      .climate-value { grid-column: 1; grid-row: 2; text-align: left; }
+      .stepper { grid-column: 2; grid-row: 1 / span 2; }
+      .city-grid { grid-template-columns: repeat(2, 1fr); }
+      .text-row { grid-template-columns: 1fr; }
+      .three { grid-template-columns: 1fr; }
+      .section { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">🌱 AGROIA · APRENDER E CUIDAR DA PLANTAÇÃO</div>
+  <header>
+    <div class="wrap header-row">
+      <a class="brand" href="#inicio" aria-label="AgroIA, início"><span class="brand-icon">🌱</span> AgroIA</a>
+      <div class="header-actions">
+        <button class="btn light" id="profileShortcut" type="button" aria-label="Abrir meu perfil">👤 Perfil</button>
+        <button class="btn light" id="accessibilityToggle" type="button" aria-pressed="false">♿ Acessibilidade</button>
+        <button class="btn light" id="readHelp" type="button">🔊 Ouvir como usar</button>
+        <button class="btn light" id="stopVoice" type="button">⏹ Parar voz</button>
+      </div>
+    </div>
+  </header>
+
+  
+  <nav class="wrap main-nav" aria-label="Navegação principal">
+    <button class="btn light nav-tab active" type="button" data-page="intro">🏡 Introdução</button>
+    <button class="btn light nav-tab" type="button" data-page="fotos">📷 Fotos</button>
+    <button class="btn light nav-tab" type="button" data-page="clima">🌦️ Simulação / clima</button>
+    <button class="btn light nav-tab" type="button" data-page="ajuda">❔ Ajuda</button>
+    <button class="btn light nav-tab" type="button" data-page="comunidade">👩🏽‍🌾 Comunidade</button>
+  </nav>
+<section class="hero" id="inicio">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Vamos cuidar da sua plantação?</h1>
+        <p>Aprenda olhando e ouvindo. Você pode assistir às aulas, tirar uma foto ou pedir ajuda falando. Não precisa escrever seu nome.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">🌿<small>Um passo de cada vez</small></div>
+    </div>
+  </section>
+
+  <main class="wrap" id="appMain">
+    <section class="app-page active" id="page-intro" data-page-panel="intro">
+      <div id="introHeroMount"></div>
+      <section class="section">
+        <span class="tag">Bem-vindo ao AgroIA</span>
+        <h2>🌱 Seu apoio para cuidar da plantação</h2>
+        <p class="lead">O AgroIA é um protótipo educativo do Grupo 5 para apoiar quem cultiva <strong>tomate, milho e feijão</strong>. Ele mostra como a inteligência artificial pode ajudar a observar folhas, organizar dúvidas e entender como umidade, temperatura e chuva entram em um modelo de risco.</p>
+        <div class="card" style="margin-bottom:16px">
+          <h3>O que você pode fazer aqui</h3>
+          <ul>
+            <li><strong>📷 Fotos:</strong> enviar a foto de uma folha. A análise só funciona quando o modelo de imagens (CNN) estiver treinado e instalado no servidor.</li>
+            <li><strong>🌦️ Clima:</strong> escolher umidade, temperatura, chuva e período, ver uma simulação e baixar os valores.</li>
+            <li><strong>💬 Ajuda:</strong> perguntar sobre pragas, irrigação, adubação, clima ou venda da produção.</li>
+            <li><strong>🌾 Comunidade:</strong> compartilhar dicas, fotos e vídeos.</li>
+          </ul>
+          <h3>Como começar</h3>
+          <ol><li>Escolha uma área.</li><li>Informe o que se pede.</li><li>Leia ou ouça o resultado e confirme com um técnico agrícola antes de agir.</li></ol>
+          <p><strong>Atenção:</strong> os dados de clima são artificiais. O AgroIA não faz diagnóstico, não prevê o tempo e não recomenda defensivos.</p>
+        </div>
+        <div class="grid three dashboard-grid">
+          <article class="card"><span class="big-icon">📷</span><h3 id="dashPhotos">0</h3><p>tentativas de análise de fotos</p></article>
+          <article class="card"><span class="big-icon">🌦️</span><h3 id="dashClimate">0</h3><p>simulações climáticas realizadas</p></article>
+          <article class="card"><span class="big-icon">💬</span><h3 id="dashQuestions">0</h3><p>assuntos consultados</p></article>
+        </div>
+        <p class="notice">Painel demonstrativo: os indicadores são calculados a partir das atividades salvas neste navegador.</p>
+        <div class="grid two">
+          <button class="btn large" type="button" data-go-page="fotos">📷 Começar pelas fotos</button>
+          <button class="btn large gold" type="button" data-go-page="clima">🌦️ Abrir simulação do clima</button>
+        </div>
+      </section>
+    </section>
+    <section class="app-page" id="page-fotos" data-page-panel="fotos"></section>
+    <section class="app-page" id="page-clima" data-page-panel="clima"></section>
+    <section class="app-page" id="page-ajuda" data-page-panel="ajuda"></section>
+    <section class="app-page" id="page-comunidade" data-page-panel="comunidade"></section>
+    <section class="app-page" id="page-perfil" data-page-panel="perfil"><section class="section" id="profileMount"></section></section>
+    <div id="legacySectionsMount" hidden></div>
+    <p class="center-note" id="legacyStartNote">Escolha uma figura grande para começar.</p>
+
+    <!-- As videoaulas são arquivos MP4 locais, com áudio narrado e legendas VTT. -->
+    <section class="section" id="videoaulas">
+      <span class="tag">Aprenda vendo e ouvindo</span>
+      <h2>🎬 Aulas rápidas do AgroIA</h2>
+      <p class="lead">Aperte o vídeo. Escute a explicação e veja cada passo.</p>
+      <div class="grid two">
+        <article class="card video-card">
+          <video id="videoFoto" controls playsinline preload="metadata" poster="videos/tutorial-foto-folha-poster.jpg" aria-label="Aula: como tirar foto da folha">
+            <source src="videos/tutorial-foto-folha.mp4" type="video/mp4">
+            <track kind="captions" src="videos/tutorial-foto-folha.vtt" srclang="pt-BR" label="Português" default>
+            Seu navegador não consegue abrir este vídeo. Use os botões de ajuda da página.
+          </video>
+          <button class="btn gold" style="width:100%;margin-top:9px" type="button" data-play-video="videoFoto">▶ ASSISTIR À AULA</button>
+          <h3>📷 Como tirar uma foto</h3>
+          <p>Veja como escolher a planta e fotografar a folha.</p>
+        </article>
+        <article class="card video-card">
+          <video id="videoAssistente" controls playsinline preload="metadata" poster="videos/tutorial-assistente-voz-poster.jpg" aria-label="Aula: como conversar com o assistente">
+            <source src="videos/tutorial-assistente-voz.mp4" type="video/mp4">
+            <track kind="captions" src="videos/tutorial-assistente-voz.vtt" srclang="pt-BR" label="Português" default>
+            Seu navegador não consegue abrir este vídeo. Use os botões de ajuda da página.
+          </video>
+          <button class="btn gold" style="width:100%;margin-top:9px" type="button" data-play-video="videoAssistente">▶ ASSISTIR À AULA</button>
+          <h3>🎙️ Como pedir ajuda</h3>
+          <p>Aprenda a falar ou escolher uma figura para fazer uma pergunta.</p>
+        </article>
+        <article class="card video-card">
+          <video id="videoClima" controls playsinline preload="metadata" poster="videos/tutorial-clima-poster.jpg" aria-label="Aula: como usar a simulação do clima">
+            <source src="videos/tutorial-clima.mp4" type="video/mp4">
+            <track kind="captions" src="videos/tutorial-clima.vtt" srclang="pt-BR" label="Português" default>
+            Seu navegador não consegue abrir este vídeo. Use os botões de ajuda da página.
+          </video>
+          <button class="btn gold" style="width:100%;margin-top:9px" type="button" data-play-video="videoClima">▶ ASSISTIR À AULA</button>
+          <h3>🌦️ Como informar o clima</h3>
+          <p>Aprenda a usar os botões de mais e menos.</p>
+        </article>
+        <article class="card video-card">
+          <video id="videoSeguro" controls playsinline preload="metadata" poster="videos/tutorial-resultado-seguro-poster.jpg" aria-label="Aula: como entender uma resposta com segurança">
+            <source src="videos/tutorial-resultado-seguro.mp4" type="video/mp4">
+            <track kind="captions" src="videos/tutorial-resultado-seguro.vtt" srclang="pt-BR" label="Português" default>
+            Seu navegador não consegue abrir este vídeo. Use os botões de ajuda da página.
+          </video>
+          <button class="btn gold" style="width:100%;margin-top:9px" type="button" data-play-video="videoSeguro">▶ ASSISTIR À AULA</button>
+          <h3>🛡️ Como usar a resposta</h3>
+          <p>Entenda por que é importante confirmar com um profissional.</p>
+        </article>
+      </div>
+      <div class="offline-hint">As aulas ficam dentro da pasta <strong>videos/</strong>. Depois de baixar os arquivos ou abrir o site já carregado, os vídeos não precisam de links do YouTube. Para funcionar sem internet, o site e os vídeos precisam estar salvos no aparelho.</div>
+    </section>
+
+    <!-- Tutoriais visuais com instruções simples e leitura em voz alta. -->
+    <section class="section" id="tutoriais-visuais">
+      <span class="tag">Aprenda com figuras</span>
+      <h2>👩🏽‍🌾 Vamos fazer juntas?</h2>
+      <p class="lead">Olhe as figuras. Cada botão verde lê os passos em voz alta.</p>
+      <div class="grid three">
+        <article class="card lesson-card">
+          <div class="big-icon" aria-hidden="true">📷</div>
+          <h3>Como tirar uma boa foto</h3>
+          <div class="lesson-steps">
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">🌱</span><div><strong>1. Escolha a planta</strong><span>Toque em tomate, milho ou feijão.</span></div></div>
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">📸</span><div><strong>2. Fotografe a folha</strong><span>Mostre a folha inteira, com boa luz.</span></div></div>
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">🔍</span><div><strong>3. Peça a análise</strong><span>Toque em “Analisar a foto”.</span></div></div>
+          </div>
+          <button class="btn lesson-listen" type="button" data-lesson="foto">🔊 OUVIR OS PASSOS</button>
+        </article>
+
+        <article class="card lesson-card">
+          <div class="big-icon" aria-hidden="true">💧</div>
+          <h3>Como observar a água</h3>
+          <div class="lesson-steps">
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">👀</span><div><strong>1. Olhe a terra</strong><span>Veja se está muito seca ou encharcada.</span></div></div>
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">🌿</span><div><strong>2. Observe a planta</strong><span>Repare se as folhas estão murchas ou amareladas.</span></div></div>
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">🎙️</span><div><strong>3. Peça orientação</strong><span>Escolha “Água” no AgroIA para tirar dúvidas.</span></div></div>
+          </div>
+          <button class="btn lesson-listen" type="button" data-lesson="agua">🔊 OUVIR OS PASSOS</button>
+        </article>
+
+        <article class="card lesson-card">
+          <div class="big-icon" aria-hidden="true">🐛</div>
+          <h3>Como observar pragas</h3>
+          <div class="lesson-steps">
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">🍃</span><div><strong>1. Olhe as folhas</strong><span>Veja os dois lados e procure manchas ou furos.</span></div></div>
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">📷</span><div><strong>2. Tire uma foto</strong><span>Fotografe a parte da planta que mudou.</span></div></div>
+            <div class="lesson-step"><span class="step-icon" aria-hidden="true">🧑🏽‍🌾</span><div><strong>3. Confirme com ajuda</strong><span>Peça orientação a um técnico antes de usar produtos.</span></div></div>
+          </div>
+          <button class="btn lesson-listen" type="button" data-lesson="pragas">🔊 OUVIR OS PASSOS</button>
+        </article>
+      </div>
+      <div class="offline-hint">Não precisa escrever para usar estes tutoriais. Aperte “Ouvir os passos” para escutar a explicação. Para parar a voz, use o botão “Parar voz” no alto da página.</div>
+    </section>
+
+    <div class="grid two">
+      <section class="card" id="foto">
+        <div class="big-icon" aria-hidden="true">📷</div>
+        <h2>Foto da planta</h2>
+        <p>Escolha a planta e tire uma foto da folha.</p>
+        <strong>Qual planta é?</strong>
+        <div class="crop-grid" role="group" aria-label="Escolha a cultura">
+          <button class="crop-btn selected" type="button" data-crop="tomate" aria-pressed="true"><span>🍅</span>Tomate</button>
+          <button class="crop-btn" type="button" data-crop="milho" aria-pressed="false"><span>🌽</span>Milho</button>
+          <button class="crop-btn" type="button" data-crop="feijao" aria-pressed="false"><span>🫘</span>Feijão</button>
+        </div>
+        <label class="upload" for="leafPhoto">
+          <span class="camera" aria-hidden="true">📸</span>
+          <strong>TOQUE PARA TIRAR A FOTO</strong>
+          <small>Mostre a folha inteira para a câmera.</small>
+          <input class="sr-only" id="leafPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+          <img class="preview" id="leafPreview" alt="Prévia da fotografia selecionada">
+        </label>
+        <button class="btn large" style="margin-top:14px" id="analyseLeaf" type="button">🔍 ANALISAR A FOTO</button>
+        <button class="btn light" id="btnCam" type="button">🔥 Ver onde o modelo olhou</button><p id="outCam" role="status"></p><img id="imgCam" alt="Mapa de calor Grad-CAM" width="256" hidden>
+        <div class="result" id="leafResult" role="status" aria-live="polite"></div>
+        <div class="notice">Se a inteligência artificial não reconhecer a folha, peça ajuda a um técnico. Não aplique defensivo só por causa da tela.</div>
+      </section>
+
+      <section class="card" id="assistant">
+        <div class="big-icon" aria-hidden="true">🎙️</div>
+        <h2>Fale com o AgroIA</h2>
+        <p>Aperte o microfone e diga sua dúvida. Ou escolha uma figura abaixo.</p>
+        <div class="voice-row">
+          <button class="btn large gold" id="startMic" type="button">🎙️ FALAR AGORA</button>
+          <button class="btn large light" id="stopMic" type="button" disabled>⏹ PARAR</button>
+        </div>
+        <div class="voice-state" id="voiceStatus" role="status" aria-live="polite">O microfone só liga quando você aperta o botão.</div>
+        <strong>Escolha o assunto:</strong>
+        <div class="topic-grid" style="margin-top:10px">
+          <button class="topic-btn" type="button" data-topic="praga"><span>🐛</span>Praga</button>
+          <button class="topic-btn" type="button" data-topic="irrigacao"><span>💧</span>Água</button>
+          <button class="topic-btn" type="button" data-topic="adubacao"><span>🌱</span>Adubo</button>
+          <button class="topic-btn" type="button" data-topic="clima"><span>☀️</span>Clima</button>
+          <button class="topic-btn" type="button" data-topic="comercializacao"><span>🧺</span>Venda</button>
+        </div>
+        <div class="chat" id="chat" aria-live="polite">
+          <div class="bubble bot">Olá! Escolha um assunto ou aperte falar agora.</div>
+        </div>
+        <button class="btn light" style="width:100%;margin-top:8px" id="repeatAnswer" type="button">🔊 OUVIR A RESPOSTA DE NOVO</button>
+        <div class="notice">O microfone depende do navegador e da sua autorização. Em alguns navegadores, a fala é reconhecida por um serviço online. Se não funcionar, use as figuras; elas não precisam do microfone.</div>
+        <div class="text-row">
+          <label class="sr-only" for="typedQuestion">Digite uma pergunta, se preferir</label>
+          <input id="typedQuestion" maxlength="500" placeholder="Opcional: escreva sua pergunta">
+          <button class="btn" id="sendText" type="button">Enviar</button>
+        </div>
+        <div class="card" style="margin-top:14px;background:#f2f8f2">
+        <button class="btn light" id="btnPar" type="button">🔎 Buscar pergunta parecida</button><p id="outPar" role="status" style="white-space:pre-line"></p>
+          <h3>📎 Quer mostrar algo junto da pergunta?</h3>
+          <p>Opcional: escolha uma foto ou um vídeo curto para explicar melhor sua dúvida.</p>
+          <label for="questionMedia">Adicionar foto ou vídeo</label>
+          <input id="questionMedia" type="file" accept="image/*,video/mp4,video/webm" />
+          <p id="questionMediaName" role="status">Nenhum arquivo escolhido.</p>
+          <button class="btn gold" id="sendQuestionWithMedia" type="button">Enviar pergunta com anexo</button>
+          <p class="notice">Envie apenas imagens ou vídeos da plantação. Não inclua pessoas, documentos ou dados pessoais. O anexo é armazenado no servidor do projeto para demonstração.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="section" id="climate">
+      <span class="tag">Simulação educativa · Item 3.1</span>
+      <h2>🌦️ Como está o tempo na plantação?</h2>
+      <p class="lead">Use os botões de mais e menos. Depois, aperte para ouvir os valores.</p>
+      <div class="date-range card"><h3>📅 Período da simulação</h3><p>Escolha o mês e os dias inicial e final (dia A até dia B).</p><div class="date-fields"><label>Mês e ano<input id="simulationMonth" type="month" value="2026-12"></label><label>Dia inicial<input id="simulationStartDay" type="number" min="1" max="31" value="1"></label><label>Dia final<input id="simulationEndDay" type="number" min="1" max="31" value="7"></label></div><p id="simulationDateLabel" aria-live="polite">Período: 01 a 07/12/2026</p></div>
+      <div class="climate-row">
+        <div class="climate-label"><span>💧</span>Umidade do ar</div>
+        <output class="climate-value" id="humidityValue">50%</output>
+        <div class="stepper"><button type="button" data-step="humidity" data-delta="-5" aria-label="Diminuir umidade">−</button><button type="button" data-step="humidity" data-delta="5" aria-label="Aumentar umidade">+</button></div>
+        <input class="sr-only" id="humidity" type="range" min="20" max="100" step="5" value="50" aria-label="Umidade do ar">
+      </div>
+      <div class="climate-row">
+        <div class="climate-label"><span>🌡️</span>Temperatura</div>
+        <output class="climate-value" id="temperatureValue">25 °C</output>
+        <div class="stepper"><button type="button" data-step="temperature" data-delta="-1" aria-label="Diminuir temperatura">−</button><button type="button" data-step="temperature" data-delta="1" aria-label="Aumentar temperatura">+</button></div>
+        <input class="sr-only" id="temperature" type="range" min="15" max="40" step="1" value="25" aria-label="Temperatura">
+      </div>
+      <div class="climate-row">
+        <div class="climate-label"><span>🌧️</span>Chuva acumulada</div>
+        <output class="climate-value" id="rainValue">0 mm</output>
+        <div class="stepper"><button type="button" data-step="rain" data-delta="-5" aria-label="Diminuir chuva">−</button><button type="button" data-step="rain" data-delta="5" aria-label="Aumentar chuva">+</button></div>
+        <input class="sr-only" id="rain" type="range" min="0" max="100" step="5" value="0" aria-label="Chuva acumulada">
+      </div>
+      <div class="climate-actions">
+        <button class="btn light" id="readClimate" type="button">🔊 OUVIR VALORES</button>
+        <button class="btn gold" id="simulateClimate" type="button">📊 FAZER SIMULAÇÃO</button>
+      </div>
+      <div class="result" id="climateResult" role="status" aria-live="polite"></div>
+      <section class="card chart-card"><h3>📈 Evolução simulada no período</h3><p class="lead">Mostra como um índice de exemplo varia a cada dia do período escolhido. Não é medição nem previsão.</p><div id="climateLineChart" role="img" aria-label="Gráfico de linha da simulação climática"><p>Escolha o período e faça uma simulação para gerar o gráfico.</p></div>
+        <button class="btn gold" id="downloadSimulation" type="button" disabled>⬇️ Baixar simulação (CSV)</button></section>
+      <section class="card chart-card"><h3>🧠 Comparar funções de ativação</h3><p>Treina a mesma rede com sigmoide, tanh e ReLU em dados sintéticos.</p><button class="btn" id="btnAtiv" type="button">Comparar</button><p id="outAtiv" role="status" style="white-space:pre-line"></p></section>
+      <section class="card chart-card"><h3>📊 Resultados dos experimentos</h3><button class="btn light" id="btnMet" type="button">Mostrar métricas</button><p id="outMet" role="status" style="white-space:pre-line"></p></section>
+      <div class="notice">A resposta da MLP e a linha temporal usam dados sintéticos para demonstração. Não são previsão do tempo nem confirmação de doença na plantação.</div>
+    </section>
+
+    <section class="section alt" id="municipalities">
+      <span class="tag">Demonstração visual com dados fictícios</span>
+      <h2>📍 Mapa de exemplo do Piauí</h2>
+      <p class="lead">Escolha uma cidade para ouvir os registros de demonstração.</p>
+      <div class="city-grid" id="cityGrid">
+        <button class="city-btn" type="button" data-city="Altos"><span>📍</span>Altos</button>
+        <button class="city-btn" type="button" data-city="Teresina"><span>📍</span>Teresina</button>
+        <button class="city-btn" type="button" data-city="União"><span>📍</span>União</button>
+        <button class="city-btn" type="button" data-city="Campo Maior"><span>📍</span>Campo Maior</button>
+        <button class="city-btn" type="button" data-city="José de Freitas"><span>📍</span>José de Freitas</button>
+        <button class="city-btn" type="button" data-city="Pedro II"><span>📍</span>Pedro II</button>
+      </div>
+      <div class="result" id="cityResult" role="status" aria-live="polite"></div>
+      <div class="notice">ℹ️ Por que este aviso? O projeto não tem dados reais das cidades: os números deste mapa foram inventados apenas para mostrar como o mapa funcionaria.</div>
+    </section>
+
+    <section class="section" id="sugerir-video">
+      <span class="tag">Participação do agricultor</span>
+      <h2>🎥 Enviar sugestão de vídeo</h2>
+      <p class="lead">Envie uma ideia ou um vídeo curto que possa ajudar outras pessoas a aprender.</p>
+      <div class="card community-compose">
+        <h3>📝 Compartilhe uma dica com a comunidade</h3>
+        <label for="communityAuthor">Como quer aparecer? (apelido opcional)</label><input id="communityAuthor" maxlength="30" placeholder="Ex.: Horta do sítio">
+        <label for="communityText">Escreva sua dica, pergunta ou experiência</label><textarea id="communityText" rows="4" maxlength="700" placeholder="Conte o que observou na plantação..."></textarea>
+        <label for="communityMedia">Adicionar foto ou vídeo (opcional)</label><input id="communityMedia" type="file" accept="image/*,video/mp4,video/webm">
+        <button class="btn gold" id="publishCommunity" type="button">Publicar no mural deste aparelho</button>
+        <p class="notice">As publicações são enviadas ao servidor deste projeto e ficam visíveis aos usuários que acessarem o mesmo servidor. Publique somente dicas e mídias da plantação; não inclua rostos, documentos, localização exata ou dados pessoais. O mural deste protótipo é compartilhado entre pessoas que acessam o mesmo servidor. Ainda não há contas, denúncias nem moderação automática; a equipe deve revisar as publicações.</p>
+      </div>
+      <div class="section alt"><h3>🌾 Mural da comunidade</h3><div id="communityFeed" aria-live="polite"><p>Ainda não há publicações neste aparelho.</p></div></div>
+      <div class="card">
+        <label for="videoSuggestion">Escolha um vídeo (MP4 ou WebM, até 25 MB)</label>
+        <input id="videoSuggestion" type="file" accept="video/mp4,video/webm">
+        <label for="videoSuggestionNote">O que esse vídeo ensina? (opcional)</label>
+        <textarea id="videoSuggestionNote" maxlength="300" rows="3" placeholder="Ex.: como observar manchas nas folhas"></textarea>
+        <button class="btn gold" id="sendVideoSuggestion" type="button">Enviar sugestão de vídeo</button>
+        <div class="result" id="videoSuggestionResult" role="status"></div>
+      </div>
+    </section>
+
+    <section class="section alt" id="perfil-relatorio">
+      <span class="tag">Área pessoal neste aparelho</span>
+      <h2>👤 Perfil e relatório</h2>
+      <div class="grid two">
+        <article class="card">
+          <h3>Meu perfil</h3>
+          <p>Use um apelido, se quiser. Não é necessário informar nome completo, telefone ou endereço.</p>
+          <label for="profileAlias">Apelido opcional</label>
+          <input id="profileAlias" maxlength="30" placeholder="Ex.: Minha horta">
+          <label for="profileCrop">Plantação que mais cultivo</label>
+          <select id="profileCrop">
+            <option value="Tomate">Tomate</option><option value="Milho">Milho</option>
+            <option value="Feijão">Feijão</option><option value="Outra/não informada">Outra / não informada</option>
+          </select>
+          <button class="btn" id="saveProfile" type="button">Salvar perfil neste aparelho</button>
+          <p id="profileStatus" role="status"></p>
+        </article>
+        <article class="card">
+          <h3>Meu relatório de uso</h3>
+          <p>Veja as atividades registradas neste navegador e salve um resumo para levar à equipe.</p>
+          <div id="activitySummary" aria-live="polite">Nenhuma atividade registrada ainda.</div>
+          <button class="btn gold" id="downloadReport" type="button">Baixar meu relatório</button>
+          <button class="btn light" id="clearActivity" type="button">Apagar atividades deste aparelho</button>
+        </article>
+      </div>
+      <p class="notice">Perfil e relatório ficam armazenados somente no armazenamento local deste navegador. Não são uma conta online nem um prontuário agrícola.</p>
+    </section>
+
+    <details>
+      <summary>Informações técnicas do projeto — para a equipe e a defesa</summary>
+      <div class="technical">
+        <p><strong>Tema 2:</strong> diagnóstico de doenças em plantas com assistente ao agricultor, para pequenos produtores fictícios do Piauí.</p>
+        <ul>
+          <li><strong>3.1:</strong> Perceptron e MLP implementados somente com NumPy, usando umidade, temperatura e chuva acumulada fictícias; comparação sigmoide, tanh e ReLU; demonstração XOR.</li>
+          <li><strong>3.2:</strong> CNN própria em TensorFlow/Keras e PyTorch para classificação de doenças pela folha; espelhamento, rotação, brilho e contraste; comparação com MLP de imagens achatadas.</li>
+          <li><strong>3.3:</strong> pipeline de perguntas sintéticas em português; comparação de LSTM e encoder Transformer nas categorias praga, irrigação, adubação, clima e comercialização.</li>
+          <li><strong>3.4:</strong> MobileNetV2 pré-treinada; treino do zero, extração de características e fine-tuning parcial; embeddings e busca de FAQ por similaridade.</li>
+          <li><strong>3.5:</strong> F1 macro e por classe, matriz de confusão, Grad-CAM, pesos de atenção, análise de erros, viés, privacidade, LGPD e Model Card.</li>
+        </ul>
+        <p><strong>Complementares escolhidas para o grupo de cinco:</strong> rejeição de folha desconhecida por limiar de confiança e teste exploratório com fotos externas (fora da distribuição de treino). O mapa municipal é apenas uma visualização fictícia de interface, não uma terceira funcionalidade avaliada. Os tutoriais, perfil, relatório e envio de sugestões são recursos de acessibilidade e uso.</p>
+        <p><strong>Privacidade:</strong> o site não pede nome nem cadastro de agricultor. A fala só é capturada depois de apertar o botão do microfone. O reconhecimento de voz pode usar serviço externo do navegador; não fale dados pessoais.</p>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="wrap"><strong>🌱 AgroIA · Grupo 5 · UNI-CET</strong><br>Projeto acadêmico de Deep Learning e Machine Learning · 2026</div>
+  <p>Autores: Lucas Eduardo, Emanoel Cesar, Marcos Juan e João Luis</p></footer>
+
+  <script>
+    // URL vazia significa que o HTML e o FastAPI estão no mesmo domínio.
+    // Em hospedagem separada, defina window.AGROIA_API_BASE antes deste script.
+    const API_BASE = window.AGROIA_API_BASE || "";
+    const apiUrl = (path) => API_BASE + path;
+    const byId = (id) => document.getElementById(id);
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) {
+        setVoiceStatus("Este aparelho não tem leitura de voz pelo navegador. Use os vídeos e as figuras.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(String(text));
+      utterance.lang = "pt-BR";
+      utterance.rate = 0.88;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function setVoiceStatus(message, listening = false) {
+      const status = byId("voiceStatus");
+      status.textContent = message;
+      status.classList.toggle("listening", listening);
+    }
+
+    function showResult(target, title, message, warning = false) {
+      target.style.display = "block";
+      target.classList.toggle("warning", warning);
+      target.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = message;
+      target.append(heading, paragraph);
+    }
+
+    // Leitura das instruções principais sob comando explícito do usuário.
+    byId("readHelp").addEventListener("click", () => {
+      speak("Bem-vinda ao AgroIA. Você pode assistir aos vídeos de ajuda. Para tirar foto, vá até foto da planta, escolha a cultura e aperte o botão da câmera. Para tirar dúvidas, fale com o AgroIA ou escolha uma figura. Não precisa escrever seu nome.");
+    });
+    byId("stopVoice").addEventListener("click", stopSpeech);
+
+    // Pausa os outros vídeos para que não haja áudio sobreposto.
+    document.querySelectorAll("video").forEach((video) => {
+      video.addEventListener("play", () => {
+        document.querySelectorAll("video").forEach((other) => {
+          if (other !== video) other.pause();
+        });
+      });
+    });
+    document.querySelectorAll("[data-play-video]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const video = byId(button.dataset.playVideo);
+        document.querySelectorAll("video").forEach((other) => { if (other !== video) other.pause(); });
+        try {
+          await video.play();
+          video.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (error) {
+          speak("Não consegui abrir esta aula. Toque no vídeo para tentar novamente.");
+        }
+      });
+    });
+
+    // 1) Fotografia da folha: seleção de cultura, captura e envio à API local.
+    let selectedCrop = "tomate";
+    let selectedPhoto = null;
+    let previewUrl = null;
+
+    document.querySelectorAll("[data-crop]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedCrop = button.dataset.crop;
+        document.querySelectorAll("[data-crop]").forEach((item) => {
+          const active = item === button;
+          item.classList.toggle("selected", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+        speak("Plantação escolhida. " + selectedCrop + ". Agora tire uma foto da folha.");
+      });
+    });
+
+    byId("leafPhoto").addEventListener("change", () => {
+      const file = byId("leafPhoto").files && byId("leafPhoto").files[0];
+      if (!file) return;
+      const result = byId("leafResult");
+      if (!file.type.startsWith("image/")) {
+        showResult(result, "Foto inválida", "Escolha uma fotografia da folha.", true);
+        speak("A foto não abriu. Tente tirar outra fotografia.");
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showResult(result, "Foto muito grande", "Tente uma foto menor.", true);
+        speak("A foto está muito grande. Tente outra foto.");
+        return;
+      }
+      selectedPhoto = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      byId("leafPreview").src = previewUrl;
+      byId("leafPreview").style.display = "block";
+      result.style.display = "none";
+      speak("Foto recebida. Agora aperte analisar a foto.");
+    });
+
+    byId("analyseLeaf").addEventListener("click", async () => {
+      const result = byId("leafResult");
+      if (!selectedPhoto) {
+        showResult(result, "Primeiro tire uma foto", "Aperte o botão da câmera e fotografe uma folha.", true);
+        speak("Primeiro tire uma foto da folha.");
+        return;
+      }
+      const form = new FormData();
+      form.append("imagem", selectedPhoto);
+      form.append("cultivo", selectedCrop);
+      // O limiar padrão é fixo para não exigir que o agricultor ajuste um controle técnico.
+      form.append("limiar_confianca", "0.70");
+      showResult(result, "Enviando a foto", "Aguarde a análise do modelo.");
+      try {
+        const response = await fetch(apiUrl("/api/diagnostico"), { method: "POST", body: form });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "O modelo ainda não está disponível.");
+        if (data.folha_desconhecida === true || data.status === "revisao_humana") {
+          const message = "A inteligência artificial não reconheceu a folha com confiança. Peça ajuda a um técnico agrícola. Não aplique defensivo com base nesta resposta.";
+          showResult(result, "Precisa de ajuda de uma pessoa", message, true);
+          speak(message);
+          return;
+        }
+        const percent = Math.round(Number(data.confianca) * 100);
+        const message = "O modelo indicou " + data.classe + ", com confiança de " + percent + " por cento. Esta é uma previsão experimental. Peça confirmação a um técnico agrícola.";
+        showResult(result, "Resultado experimental", message, true);
+        speak(message);
+      } catch (error) {
+        const message = "O diagnóstico por foto ainda não está ligado a uma CNN treinada. Sua foto foi selecionada, mas não existe resultado real para mostrar. Peça ajuda a um técnico agrícola.";
+        showResult(result, "Diagnóstico ainda não disponível", message, true);
+        speak(message);
+      }
+    });
+
+    // 2) Assistente por categorias. Os botões visuais evitam digitação obrigatória.
+    const topicQuestions = {
+      praga: "Tenho uma dúvida sobre pragas ou doenças nas folhas. O que devo observar?",
+      irrigacao: "Tenho uma dúvida sobre água e irrigação da plantação.",
+      adubacao: "Tenho uma dúvida sobre adubo e nutrientes para a plantação.",
+      clima: "Tenho uma dúvida sobre clima, chuva e temperatura da plantação.",
+      comercializacao: "Tenho uma dúvida sobre venda e comercialização da colheita."
+    };
+
+    let lastAnswer = "Olá! Escolha um assunto ou aperte falar agora.";
+
+    function addChatMessage(text, kind) {
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + kind;
+      bubble.textContent = text;
+      byId("chat").appendChild(bubble);
+      byId("chat").scrollTop = byId("chat").scrollHeight;
+      return bubble;
+    }
+
+    async function askAssistant(question) {
+      const trimmed = String(question || "").trim();
+      if (!trimmed) return;
+      stopSpeech();
+      addChatMessage(trimmed, "user");
+      const waiting = addChatMessage("Vou procurar uma orientação.", "bot");
+      setVoiceStatus("Sua pergunta foi enviada. Aguarde a resposta.");
+      try {
+        const response = await fetch(apiUrl("/api/assistente"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pergunta: trimmed })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Assistente indisponível.");
+        const answer = "Assunto: " + (data.categoria || "não identificado") + ". " + (data.resposta || "Procure assistência técnica agrícola.");
+        waiting.textContent = answer;
+        lastAnswer = answer;
+        setVoiceStatus("Resposta pronta. Você pode ouvir de novo.");
+        speak(answer);
+      } catch (error) {
+        const message = "O assistente inteligente ainda não está conectado. Escolha uma das figuras ou tente novamente quando o sistema estiver disponível.";
+        waiting.textContent = message;
+        lastAnswer = message;
+        setVoiceStatus(message);
+        speak(message);
+      }
+    }
+
+    document.querySelectorAll("[data-topic]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-topic]").forEach((item) => item.classList.toggle("selected", item === button));
+        askAssistant(topicQuestions[button.dataset.topic]);
+      });
+    });
+
+    byId("sendText").addEventListener("click", () => {
+      const field = byId("typedQuestion");
+      const text = field.value.trim();
+      if (!text) {
+        speak("Você não precisa escrever. Escolha uma figura ou use o microfone.");
+        return;
+      }
+      field.value = "";
+      askAssistant(text);
+    });
+    byId("typedQuestion").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") byId("sendText").click();
+    });
+    byId("repeatAnswer").addEventListener("click", () => speak(lastAnswer));
+
+    // Reconhecimento de fala é opcional e só começa após clique explícito.
+    // A disponibilidade varia por navegador; alguns serviços reconhecem fala online.
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "pt-BR";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => {
+        setVoiceStatus("Estou ouvindo. Pode falar agora.", true);
+        byId("startMic").disabled = true;
+        byId("stopMic").disabled = false;
+      };
+      recognition.onresult = (event) => askAssistant(event.results[0][0].transcript);
+      recognition.onerror = (event) => {
+        let message = "Não consegui ouvir. Tente novamente ou escolha uma figura.";
+        if (event.error === "not-allowed") message = "O microfone não foi autorizado. Libere o microfone no navegador ou escolha uma figura.";
+        if (event.error === "no-speech") message = "Não ouvi sua fala. Aperte o microfone e fale novamente.";
+        setVoiceStatus(message);
+        speak(message);
+      };
+      recognition.onend = () => {
+        byId("startMic").disabled = false;
+        byId("stopMic").disabled = true;
+      };
+      byId("startMic").addEventListener("click", () => {
+        stopSpeech();
+        try { recognition.start(); }
+        catch (error) { setVoiceStatus("O microfone já está ligado. Aguarde ou aperte parar."); }
+      });
+      byId("stopMic").addEventListener("click", () => recognition.stop());
+    } else {
+      byId("startMic").addEventListener("click", () => {
+        const message = "Este navegador não reconhece fala. Você pode escolher uma das figuras para fazer uma pergunta.";
+        setVoiceStatus(message);
+        speak(message);
+      });
+      byId("stopMic").disabled = true;
+      setVoiceStatus("O reconhecimento de fala não está disponível neste navegador. Use as figuras.");
+    }
+
+    // 3) Simulação de clima com controles de mais e menos, ligados à MLP de NumPy.
+    const climateControls = {
+      humidity: { min: 20, max: 100, step: 5, unit: "%", output: "humidityValue" },
+      temperature: { min: 15, max: 40, step: 1, unit: " graus", output: "temperatureValue" },
+      rain: { min: 0, max: 100, step: 5, unit: " milímetros", output: "rainValue" }
+    };
+
+    function updateClimate(key) {
+      const control = byId(key);
+      const config = climateControls[key];
+      const displayUnit = key === "temperature" ? " °C" : key === "rain" ? " mm" : "%";
+      byId(config.output).textContent = control.value + displayUnit;
+    }
+
+    document.querySelectorAll("[data-step]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.step;
+        const input = byId(key);
+        const config = climateControls[key];
+        const next = Number(input.value) + Number(button.dataset.delta) * 1;
+        input.value = Math.max(config.min, Math.min(config.max, next));
+        updateClimate(key);
+      });
+    });
+
+    byId("readClimate").addEventListener("click", () => {
+      speak("Umidade do ar: " + byId("humidity").value + " por cento. Temperatura: " + byId("temperature").value + " graus. Chuva acumulada: " + byId("rain").value + " milímetros.");
+    });
+
+    let lastMlp = null;
+    byId("simulateClimate").addEventListener("click", async () => {
+      lastMlp = null;
+      const result = byId("climateResult");
+      const payload = {
+        umidade: Number(byId("humidity").value),
+        temperatura: Number(byId("temperature").value),
+        chuva_acumulada: Number(byId("rain").value),
+        cultura: selectedCrop
+      };
+      try {
+        const response = await fetch(apiUrl("/api/risco-climatico"), {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Modelo não disponível.");
+        lastMlp = Math.round(data.probabilidade_sintetica * 100);
+        const message = "Resultado didático: risco " + data.risco + ". Probabilidade sintética de " + Math.round(data.probabilidade_sintetica * 100) + " por cento. Isso não é previsão real de doença.";
+        showResult(result, "Simulação concluída", message, true);
+        speak(message);
+      } catch (error) {
+        const message = "A simulação ainda não está disponível. O modelo MLP precisa estar treinado e conectado ao servidor.";
+        showResult(result, "Modelo climático pendente", message, true);
+        speak(message);
+      }
+    });
+
+    // Tutoriais visuais: cada botão lê os passos em português, sem exigir escrita.
+    const aulasFaladas = {
+      foto: "Vamos tirar uma boa foto. Primeiro, escolha a planta: tomate, milho ou feijão. Depois, toque no botão da câmera e mostre a folha inteira, com boa luz. Por último, aperte analisar a foto. Aguarde a resposta.",
+      agua: "Vamos observar a água. Primeiro, olhe a terra e veja se está muito seca ou encharcada. Depois, observe as folhas e repare se estão murchas ou amareladas. Para tirar dúvidas, volte ao AgroIA e escolha a figura da água. A orientação depende da sua plantação e do local.",
+      pragas: "Vamos observar possíveis pragas. Primeiro, olhe os dois lados das folhas e procure manchas ou furos. Depois, tire uma foto da parte que mudou. Por último, peça ajuda ao AgroIA ou a um técnico agrícola. Não use veneno ou defensivo só por causa de uma resposta na tela."
+    };
+
+    document.querySelectorAll("[data-lesson]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const explicacao = aulasFaladas[button.dataset.lesson];
+        if (explicacao) speak(explicacao);
+      });
+    });
+
+    // 4) Funcionalidade complementar escolhida: mapa municipal fictício.
+    const municipalities = [
+      ["Altos", 4], ["Teresina", 7], ["União", 5],
+      ["Campo Maior", 3], ["José de Freitas", 2], ["Pedro II", 6]
+    ];
+    document.querySelectorAll("[data-city]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const name = button.dataset.city;
+        const item = municipalities.find((row) => row[0] === name);
+        document.querySelectorAll("[data-city]").forEach((other) => other.classList.toggle("selected", other === button));
+        const message = name + ": " + item[1] + " registros de exemplo (números inventados para a demonstração).";
+        showResult(byId("cityResult"), name, message, true);
+        speak(message);
+      });
+    });
+  
+    // Recursos complementares: anexos em perguntas, sugestão de vídeo,
+    // perfil local e relatório local. Não coleta dados pessoais obrigatórios.
+    const activityLog = JSON.parse(localStorage.getItem("agroia_activity_v1") || "[]");
+    function logActivity(tipo, detalhe) {
+      activityLog.push({ data: new Date().toLocaleString("pt-BR"), tipo, detalhe: String(detalhe || "").slice(0,120) });
+      localStorage.setItem("agroia_activity_v1", JSON.stringify(activityLog.slice(-100)));
+      renderActivity();
+    }
+    function renderActivity() {
+      const box = byId("activitySummary");
+      if (!box) return;
+      if (!activityLog.length) { box.textContent = "Nenhuma atividade registrada ainda."; return; }
+      box.replaceChildren();
+      const list = document.createElement("ul");
+      activityLog.slice(-8).reverse().forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.data} — ${item.tipo}: ${item.detalhe}`;
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+      const count = document.createElement("p");
+      count.textContent = `Total de atividades registradas: ${activityLog.length}`;
+      box.appendChild(count);
+    }
+    function recordActivity(tipo, detalhe) {
+      logActivity(tipo, detalhe);
+    }
+    const profile = JSON.parse(localStorage.getItem("agroia_profile_v1") || "{}");
+    if (byId("profileAlias")) byId("profileAlias").value = profile.alias || "";
+    if (byId("profileCrop")) byId("profileCrop").value = profile.cultura || "Tomate";
+    byId("saveProfile")?.addEventListener("click", () => {
+      const saved = { alias: byId("profileAlias").value.trim(), cultura: byId("profileCrop").value };
+      localStorage.setItem("agroia_profile_v1", JSON.stringify(saved));
+      byId("profileStatus").textContent = "Perfil salvo neste aparelho.";
+      recordActivity("Perfil", "Preferências atualizadas");
+    });
+    byId("downloadReport")?.addEventListener("click", () => {
+      const savedProfile = JSON.parse(localStorage.getItem("agroia_profile_v1") || "{}");
+      const report = {
+        projeto: "AgroIA — Grupo 5",
+        gerado_em: new Date().toLocaleString("pt-BR"),
+        perfil: savedProfile,
+        atividades: activityLog,
+        observacao: "Relatório local de uso; não é diagnóstico médico ou agronômico."
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "relatorio-agroia.json"; a.click();
+      URL.revokeObjectURL(url);
+    });
+    byId("clearActivity")?.addEventListener("click", () => {
+      if (!confirm("Apagar o histórico de atividades deste aparelho?")) return;
+      activityLog.length = 0; localStorage.removeItem("agroia_activity_v1"); renderActivity();
+    });
+    renderActivity();
+
+    const questionMedia = byId("questionMedia");
+    questionMedia?.addEventListener("change", () => {
+      const file = questionMedia.files?.[0];
+      byId("questionMediaName").textContent = file ? `Arquivo escolhido: ${file.name}` : "Nenhum arquivo escolhido.";
+    });
+    byId("sendQuestionWithMedia")?.addEventListener("click", async () => {
+      const question = byId("typedQuestion").value.trim();
+      const file = questionMedia.files?.[0];
+      if (!question) { showResult(byId("leafResult") || byId("climateResult"), "Escreva ou fale sua pergunta", "O anexo é opcional. Digite uma pergunta antes de enviar.", true); return; }
+      const form = new FormData(); form.append("pergunta", question);
+      if (file) form.append("arquivo", file);
+      try {
+        const response = await fetch(apiUrl("/api/pergunta-com-anexo"), { method: "POST", body: form });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Não foi possível enviar.");
+        addChatMessage(question, "user");
+        addChatMessage(data.resposta, "bot");
+        speak(data.resposta);
+        recordActivity("Pergunta com anexo", file ? file.name : "Sem anexo");
+        questionMedia.value = ""; byId("questionMediaName").textContent = "Nenhum arquivo escolhido.";
+      } catch (err) { alert(err.message || "Falha ao enviar. Verifique se o servidor está ligado."); }
+    });
+
+    byId("sendVideoSuggestion")?.addEventListener("click", async () => {
+      const file = byId("videoSuggestion").files?.[0];
+      if (!file) { showResult(byId("videoSuggestionResult"), "Escolha um vídeo", "Selecione um arquivo MP4 ou WebM.", true); return; }
+      const form = new FormData(); form.append("video", file); form.append("descricao", byId("videoSuggestionNote").value);
+      try {
+        const response = await fetch(apiUrl("/api/sugestoes-video"), { method: "POST", body: form });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Não foi possível enviar.");
+        showResult(byId("videoSuggestionResult"), "Sugestão recebida", "Obrigado! O arquivo foi recebido pelo servidor do projeto.");
+        recordActivity("Sugestão de vídeo", file.name);
+        byId("videoSuggestion").value = ""; byId("videoSuggestionNote").value = "";
+      } catch (err) { showResult(byId("videoSuggestionResult"), "Falha no envio", err.message, true); }
+    });
+
+    // Registra uso das principais áreas para compor o relatório local.
+    byId("analyseLeaf")?.addEventListener("click", () => recordActivity("Foto", "Tentativa de análise de folha"));
+    byId("simulateClimate")?.addEventListener("click", () => recordActivity("Clima", "Simulação climática executada"));
+    document.querySelectorAll("[data-topic]").forEach(btn => btn.addEventListener("click", () => recordActivity("Assunto", btn.dataset.topic)));
+
+
+    // Navegação em páginas independentes: cada aba mostra somente sua área.
+    (() => {
+      const by = id => document.getElementById(id);
+      const move = (id, target) => { const node = by(id); if (node) target.appendChild(node); };
+      const introHero = document.querySelector('.hero');
+      if (introHero) by('introHeroMount').appendChild(introHero);
+      ['foto','assistant'].forEach(id => move(id, by('page-fotos')));
+      ['climate'].forEach(id => move(id, by('page-clima')));
+      ['videoaulas','tutoriais-visuais'].forEach(id => move(id, by('page-ajuda')));
+      ['sugerir-video','municipalities'].forEach(id => move(id, by('page-comunidade')));
+      move('perfil-relatorio', by('profileMount'));
+      const tech = document.querySelector('main details'); if (tech) by('page-ajuda').appendChild(tech);
+      const showPage = name => {
+        document.querySelectorAll('[data-page-panel]').forEach(p => p.classList.toggle('active', p.dataset.pagePanel === name));
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+        by('legacyStartNote')?.classList.add('sr-only');
+        window.scrollTo({top:0,behavior:'smooth'});
+        if (name === 'intro') refreshDashboard();
+      };
+      document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+      document.querySelectorAll('[data-go-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.goPage)));
+      by('profileShortcut')?.addEventListener('click', () => showPage('perfil'));
+      by('accessibilityToggle')?.addEventListener('click', e => {
+        const enabled = document.body.classList.toggle('accessibility-mode');
+        e.currentTarget.setAttribute('aria-pressed', String(enabled));
+        e.currentTarget.textContent = enabled ? '♿ Acessibilidade: ligada' : '♿ Acessibilidade';
+        try { localStorage.setItem('agroia_accessibility_v1', enabled ? '1' : '0'); } catch (_) {}
+      });
+      if (localStorage.getItem('agroia_accessibility_v1') === '1') {
+        document.body.classList.add('accessibility-mode');
+        by('accessibilityToggle')?.setAttribute('aria-pressed','true');
+      }
+      function readLog() { try { return JSON.parse(localStorage.getItem('agroia_activity_v1') || '[]'); } catch (_) { return []; } }
+      function refreshDashboard() {
+        const log = readLog();
+        const count = term => log.filter(x => String(x.tipo || x.atividade || '').toLowerCase().includes(term)).length;
+        if (by('dashPhotos')) by('dashPhotos').textContent = count('foto');
+        if (by('dashClimate')) by('dashClimate').textContent = count('clima');
+        if (by('dashQuestions')) by('dashQuestions').textContent = count('assunto');
+      }
+      refreshDashboard();
+
+      // Intervalo por mês e dia, com série sintética para o gráfico de linhas.
+      const month = by('simulationMonth'), dayA = by('simulationStartDay'), dayB = by('simulationEndDay');
+      function getPeriod() {
+        if (!month?.value) throw new Error('Escolha o mês e o ano.');
+        const [y,m] = month.value.split('-').map(Number);
+        const last = new Date(y,m,0).getDate();
+        const a = Number(dayA.value), b = Number(dayB.value);
+        if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < a || b > last) throw new Error('Confira os dias: o dia final deve ser igual ou posterior ao inicial e existir no mês escolhido.');
+        const label = `${String(a).padStart(2,'0')} a ${String(b).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+        by('simulationDateLabel').textContent = 'Período: ' + label;
+        return {y,m,a,b,label};
+      }
+      [month,dayA,dayB].forEach(el => el?.addEventListener('change', () => { try { getPeriod(); } catch(e) { by('simulationDateLabel').textContent=e.message; } }));
+      let lastSim = null;
+      function drawLineChart(period, base) {
+        const n = period.b-period.a+1;
+        const vals = Array.from({length:n},(_,i)=>Math.round(Math.max(5,Math.min(95,base + Math.sin(i*1.25)*13 + (n>1?(i/(n-1)-.5)*8:0)))));
+        const dates = vals.map((_,i)=>`${String(period.a+i).padStart(2,'0')}/${String(period.m).padStart(2,'0')}`);
+        const W=Math.max(640,n*56), H=270, L=42, R=28, T=34, B=34, iw=W-L-R, ih=H-T-B;
+        const x=i=>L+(n===1?.5:i/(n-1))*iw, y=v=>T+(100-v)/100*ih;
+        const grid=[0,25,50,75,100].map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#d5e2d7"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#43594a">${v}</text>`).join('');
+        const path=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+        const dots=vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#176b45"/><text x="${x(i)}" y="${y(v)-10}" text-anchor="middle" font-size="13" font-weight="bold" fill="#123c28">${v}%</text><text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#43594a">${dates[i]}</text>`).join('');
+        const inputs={umidade:by('humidity').value, temperatura:by('temperature').value, chuva:by('rain').value};
+        lastSim={period,inputs,dates,vals};
+        by('climateLineChart').removeAttribute('role');
+        by('climateLineChart').innerHTML=`<p><strong>💧 Umidade:</strong> ${inputs.umidade}% &nbsp;|&nbsp; <strong>🌡️ Temperatura:</strong> ${inputs.temperatura} °C &nbsp;|&nbsp; <strong>🌧️ Chuva:</strong> ${inputs.chuva} mm</p>
+          <div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="min-width:${W}px" role="img" aria-label="Índice ilustrativo por dia">${grid}<path d="${path}" fill="none" stroke="#176b45" stroke-width="4"/>${dots}</svg></div>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;margin:10px 0"><caption><strong>Índice ilustrativo por dia</strong> · ${period.label}</caption>
+          <tr><th>Data</th><th>Índice do gráfico</th></tr>${vals.map((v,i)=>`<tr style="border-top:1px solid #d5e2d7"><td>${dates[i]}</td><td>${v}%</td></tr>`).join('')}</table></div>`;
+        by('downloadSimulation').disabled=false;
+      }
+      by('downloadSimulation')?.addEventListener('click', () => {
+        if (!lastSim) return;
+        const {period,inputs,dates,vals}=lastSim;
+        const prob = lastMlp===null ? 'indisponível' : lastMlp+'%';
+        const rows=[['Data','Umidade (%)','Temperatura (°C)','Chuva acumulada (mm)','Probabilidade sintética da MLP','Índice ilustrativo (%)'],
+          ...dates.map((d,i)=>[d+'/'+period.y,inputs.umidade,inputs.temperatura,inputs.chuva,prob,vals[i]]),
+          ['Aviso: dados sintéticos; não é previsão nem diagnóstico.']];
+        const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+        const link=document.createElement('a'); link.href=url; link.download=`simulacao-agroia-${period.y}-${String(period.m).padStart(2,'0')}.csv`; link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        recordActivity('Download','Simulação em CSV');
+      });
+      const climateBtn=by('simulateClimate');
+      climateBtn?.addEventListener('click', () => {
+        try {
+          const period=getPeriod();
+          const base=(Number(by('humidity').value)*.35 + Number(by('temperature').value)*1.1 + Number(by('rain').value)*.25)/2.5;
+          drawLineChart(period, Math.max(5,Math.min(95,base)));
+        } catch(e) { by('climateResult').style.display='block'; by('climateResult').textContent=e.message; }
+      });
+
+      // Funções ligadas aos módulos Python.
+      function ligar(botao, saida, acao) {
+        by(botao)?.addEventListener('click', async () => {
+          by(saida).textContent='Aguarde...';
+          try { await acao(by(saida)); } catch (e) { by(saida).textContent=e.message || 'Servidor indisponível.'; }
+        });
+      }
+      async function pedir(rota, opcoes) {
+        const r=await fetch(apiUrl(rota), opcoes);
+        if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || 'Servidor indisponível.');
+        return r;
+      }
+      const pct=v=>(Number(v)*100).toFixed(1)+'%';
+      ligar('btnAtiv','outAtiv', async out => {
+        const d=await (await pedir('/api/ativacoes')).json();
+        out.textContent=d.resultados.map(x=>`${x.ativacao}: acurácia ${pct(x.acuracia)}, perda ${x.perda.toFixed(4)}`).join('\n');
+      });
+      ligar('btnMet','outMet', async out => {
+        const d=await (await pedir('/api/metricas')).json();
+        out.textContent=d.linhas.map(x=>`${x.modelo} (${x.split}, ${x.observacoes}): acurácia ${pct(x.acuracia)}, F1 macro ${pct(x.f1_macro)}`).join('\n') || 'Nenhum experimento executado.';
+      });
+      ligar('btnPar','outPar', async out => {
+        const pergunta=by('typedQuestion').value.trim();
+        if (!pergunta) throw new Error('Escreva a pergunta no campo de texto.');
+        const d=await (await pedir('/api/pergunta-parecida',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pergunta})})).json();
+        out.textContent=d.encontrada ? `Pergunta parecida: ${d.pergunta}\n${d.resposta}\nSimilaridade: ${pct(d.similaridade)}` : 'Nenhuma pergunta parecida encontrada.';
+      });
+      ligar('btnCam','outCam', async out => {
+        by('imgCam').hidden=true;
+        const foto=by('leafPhoto').files?.[0];
+        if (!foto) throw new Error('Escolha uma foto primeiro.');
+        const form=new FormData(); form.append('imagem',foto);
+        const r=await pedir('/api/gradcam',{method:'POST',body:form});
+        by('imgCam').src=URL.createObjectURL(await r.blob()); by('imgCam').hidden=false;
+        out.textContent='Áreas em vermelho influenciaram mais a resposta.';
+      });
+
+      // Mural comunitário compartilhado pelo servidor do projeto.
+      const feed=by('communityFeed');
+      async function renderPosts(){
+        feed.textContent='Carregando publicações...';
+        try {
+          const response=await fetch('/api/comunidade');
+          if(!response.ok) throw new Error('Não foi possível carregar o mural.');
+          const data=await response.json(); feed.replaceChildren();
+          const posts=data.publicacoes||[];
+          if(!posts.length){feed.textContent='Ainda não há publicações. Seja a primeira pessoa a compartilhar uma dica!';return;}
+          posts.forEach(post=>{
+            const article=document.createElement('article');article.className='community-post';
+            const h=document.createElement('h4');h.textContent=(post.autor||'Agricultor(a)')+' · '+new Date(post.data).toLocaleString('pt-BR');
+            const p=document.createElement('p');p.textContent=post.texto||'Compartilhou uma mídia da plantação.';article.append(h,p);
+            if(post.arquivo){
+              const url='/uploads/'+encodeURIComponent(post.arquivo);
+              const isVideo=/\.(mp4|webm)$/i.test(post.arquivo);
+              const media=document.createElement(isVideo?'video':'img');media.src=url;
+              if(isVideo){media.controls=true;media.playsInline=true;}else media.alt='Mídia da publicação comunitária';
+              article.append(media);
+            }
+            feed.append(article);
+          });
+        } catch(error){feed.textContent=error.message+' Verifique se o servidor está ligado.';}
+      }
+      by('publishCommunity')?.addEventListener('click',async()=>{
+        const text=by('communityText').value.trim(); const file=by('communityMedia').files?.[0];
+        if(!text && !file){alert('Escreva uma dica ou escolha uma mídia.');return;}
+        const form=new FormData();form.append('autor',by('communityAuthor').value.trim()||'Agricultor(a)');form.append('texto',text);if(file)form.append('arquivo',file);
+        const button=by('publishCommunity');button.disabled=true;
+        try{
+          const response=await fetch('/api/comunidade',{method:'POST',body:form});const data=await response.json();
+          if(!response.ok)throw new Error(data.detail||'Não foi possível publicar.');
+          by('communityText').value='';by('communityMedia').value='';
+          await renderPosts();recordActivity('Comunidade','Publicação enviada ao mural');
+        }catch(error){alert(error.message);}finally{button.disabled=false;}
+      });
+      renderPosts();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+"""Módulos acadêmicos do AgroIA."""
